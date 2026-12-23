@@ -1,0 +1,19 @@
+import { useEffect, useMemo, useState } from 'react';
+const initial=[{id:1,title:'Revise data structures',subject:'DSA',due:'2026-12-26',priority:'High',done:false},{id:2,title:'Prepare presentation slides',subject:'Communication',due:'2026-12-28',priority:'Medium',done:false},{id:3,title:'Read discrete mathematics notes',subject:'Mathematics',due:'2026-12-24',priority:'Low',done:true}];
+export default function App(){
+ const [tasks,setTasks]=useState(()=>{try{return JSON.parse(localStorage.getItem('studyflow-tasks'))??initial}catch{return initial}});
+ const [filter,setFilter]=useState('All');
+ const [form,setForm]=useState({title:'',subject:'',due:'',priority:'Medium'});
+ useEffect(()=>localStorage.setItem('studyflow-tasks',JSON.stringify(tasks)),[tasks]);
+ const completed=tasks.filter(t=>t.done).length;
+ const progress=tasks.length?Math.round(completed/tasks.length*100):0;
+ const visible=useMemo(()=>tasks.filter(t=>filter==='All'||(filter==='Pending'?!t.done:t.done)),[tasks,filter]);
+ function addTask(e){e.preventDefault();if(!form.title.trim())return;setTasks(old=>[{...form,id:Date.now(),done:false},...old]);setForm({title:'',subject:'',due:'',priority:'Medium'});}
+ return <main className="layout"><aside className="sidebar"><div className="logo"><span>✦</span> StudyFlow</div><p className="side-label">WORKSPACE</p><div className="nav active">▦ &nbsp; My tasks</div><div className="nav">◷ &nbsp; Study planner</div><div className="side-note">Small progress every day adds up.</div></aside>
+ <section className="main"><header><div><p className="date-label">YOUR STUDY SPACE</p><h1>Plan your day.</h1><p className="sub">Stay organised, one task at a time.</p></div><div className="profile">KK</div></header>
+ <section className="stats"><article><span>Total tasks</span><b>{tasks.length}</b><small>On your list</small></article><article><span>Completed</span><b>{completed}</b><small>Tasks finished</small></article><article className="progress-card"><span>Overall progress</span><b>{progress}%</b><div className="progress"><i style={{width:progress+'%'}}/></div></article></section>
+ <section className="workspace"><div className="task-panel"><div className="panel-head"><h2>My tasks</h2><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filter tasks"><option>All</option><option>Pending</option><option>Completed</option></select></div>
+ {visible.length?<ul className="tasks">{visible.map(task=><li className={task.done?'finished':''} key={task.id}><input type="checkbox" checked={task.done} onChange={()=>setTasks(old=>old.map(t=>t.id===task.id?{...t,done:!t.done}:t))} aria-label={'Complete '+task.title}/><div className="task-info"><b>{task.title}</b><small>{task.subject||'General'} · Due {task.due||'No date'}</small></div><span className={'priority '+task.priority.toLowerCase()}>{task.priority}</span><button className="delete" onClick={()=>setTasks(old=>old.filter(t=>t.id!==task.id))} aria-label={'Delete '+task.title}>×</button></li>)}</ul>:<p className="empty">Nothing here yet. Add a task to get started.</p>}
+ </div><aside className="add-panel"><h2>Quick add</h2><form onSubmit={addTask}><label>Task name<input required placeholder="What needs to be done?" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label><label>Subject<input placeholder="e.g. Mathematics" value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})}/></label><label>Due date<input type="date" value={form.due} onChange={e=>setForm({...form,due:e.target.value})}/></label><label>Priority<select value={form.priority} onChange={e=>setForm({...form,priority:e.target.value})}><option>Low</option><option>Medium</option><option>High</option></select></label><button className="add">+ Add task</button></form></aside></section>
+ <footer>StudyFlow · Make time for what matters.</footer></section></main>;
+}
