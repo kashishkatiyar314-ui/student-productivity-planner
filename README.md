@@ -15,3 +15,8 @@ npm run dev
 ```
 
 Built with React, Vite and CSS. All tasks stay in the current browser.
+
+## Recent improvements
+- Search tasks by title or subject.
+- Flag pending tasks with a due date in the past.
+- Export the task list, priorities and completion status to CSV.
